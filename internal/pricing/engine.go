@@ -177,7 +177,11 @@ func (e *Engine) getActiveBindings(venueID uint) ([]models.VenuePricingBinding, 
 
 func (e *Engine) isHoliday(date string) (bool, error) {
 	var holiday models.Holiday
-	if err := e.db.Where("date = ?", date).First(&holiday).Error; err != nil {
+	err := e.db.Where("date = ?", date).First(&holiday).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return false, nil
+	}
+	if err != nil {
 		return false, err
 	}
 	return !holiday.IsWorkday, nil
